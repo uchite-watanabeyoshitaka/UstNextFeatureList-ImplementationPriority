@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UstNext - 機能一覧 & 実装優先順位</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;color:#1a1a2e;line-height:1.7;background:#f8f9fc}
+
+:root{
+  --primary:#0d6e3f;--primary-light:#e8f5ee;--primary-dark:#094d2c;
+  --accent:#1a73e8;--accent-light:#e3f0ff;
+  --orange:#e67e22;--orange-light:#fdf0e2;
+  --purple:#7c3aed;--purple-light:#f3e8ff;
+  --red:#dc3545;--red-light:#fde8ea;
+  --text:#1a1a2e;--text-light:#6b7280;--text-muted:#9ca3af;
+  --bg:#f8f9fc;--white:#fff;--border:#e5e7eb;
+  --shadow:0 2px 16px rgba(0,0,0,0.06);
+  --shadow-lg:0 8px 32px rgba(0,0,0,0.1);
+  --radius:12px;
+}
+.container{max-width:1200px;margin:0 auto;padding:0 28px}
+
+/* NAV */
+.top-nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);transition:box-shadow .3s}
+.top-nav.scrolled{box-shadow:var(--shadow)}
+.top-nav .container{display:flex;align-items:center;justify-content:space-between;height:52px}
+.nav-logo{font-weight:800;font-size:1rem;color:var(--primary);display:flex;align-items:center;gap:6px}
+.nav-logo .ico{width:24px;height:24px;background:linear-gradient(135deg,var(--primary),var(--accent));border-radius:5px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800}
+.nav-pills{display:flex;gap:2px;overflow-x:auto}
+.nav-pills a{padding:5px 12px;font-size:.73rem;font-weight:600;color:var(--text-light);text-decoration:none;border-radius:16px;transition:all .2s;white-space:nowrap}
+.nav-pills a:hover,.nav-pills a.active{color:var(--primary);background:var(--primary-light)}
+@media(max-width:900px){.nav-pills{display:none}}
+
+/* COVER */
+.cover{padding:120px 0 60px;background:linear-gradient(135deg,#0d6e3f 0%,#1a73e8 50%,#7c3aed 100%);color:#fff;position:relative;overflow:hidden}
+.cover::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M20 0v40M0 20h40'/%3E%3C/g%3E%3C/svg%3E")}
+.cover .container{position:relative;z-index:1}
+.cover h1{font-size:2.4rem;font-weight:800;margin-bottom:8px}
+.cover .lead{font-size:1.05rem;opacity:.85;max-width:600px;margin-bottom:32px}
+.cover-stats{display:flex;gap:32px;flex-wrap:wrap}
+.cover-stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:var(--radius);padding:16px 24px;text-align:center;backdrop-filter:blur(4px);min-width:120px}
+.cover-stat .num{font-size:2rem;font-weight:800;display:block;line-height:1.2}
+.cover-stat .label{font-size:.72rem;opacity:.75}
+@media(max-width:600px){.cover h1{font-size:1.6rem}.cover-stat .num{font-size:1.4rem}}
+
+/* LEGEND */
+.legend-section{padding:48px 0 0}
+.legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.legend-card{background:var(--white);border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.legend-card h3{font-size:.9rem;margin-bottom:12px;color:var(--text-light)}
+.legend-item{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:.85rem}
+.legend-badge{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:22px;border-radius:6px;font-size:.7rem;font-weight:700;flex-shrink:0}
+.b-js{background:#dcfce7;color:#16a34a}
+.b-ui{background:#dbeafe;color:#2563eb}
+.b-half{background:#fef3c7;color:#d97706}
+.b-none{background:#f3f4f6;color:#9ca3af}
+@media(max-width:600px){.legend-grid{grid-template-columns:1fr}}
+
+/* PRIORITY BADGES */
+.p-badge{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:22px;border-radius:6px;font-size:.7rem;font-weight:700}
+.p0{background:var(--primary-light);color:var(--primary)}
+.p1{background:var(--accent-light);color:var(--accent)}
+.p2{background:var(--orange-light);color:var(--orange)}
+.p3{background:var(--purple-light);color:var(--purple)}
+
+/* SECTIONS */
+.section{padding:56px 0}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:12px;border-bottom:2px solid var(--border)}
+.section-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;flex-shrink:0}
+.section-header h2{font-size:1.3rem;font-weight:700}
+.section-header .count{font-size:.75rem;color:var(--text-muted);font-weight:500;margin-left:auto}
+
+/* FEATURE TABLE */
+.feat-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:24px}
+.feat-table thead th{background:#f1f5f9;font-size:.72rem;font-weight:700;padding:10px 12px;text-align:left;color:var(--text-light);border-bottom:2px solid var(--border);white-space:nowrap;position:sticky;top:52px;z-index:10}
+.feat-table td{padding:10px 12px;font-size:.82rem;border-bottom:1px solid var(--border);vertical-align:middle}
+.feat-table tr:last-child td{border-bottom:none}
+.feat-table tr:hover td{background:#f8fafc}
+.feat-table .id-col{font-family:'SF Mono','Fira Code',monospace;font-size:.72rem;color:var(--text-muted);white-space:nowrap}
+.feat-table .name-col{font-weight:600}
+.feat-table .desc-col{color:var(--text-light);font-size:.78rem}
+.feat-table .impl-col{font-size:.75rem;color:var(--text-light)}
+
+/* SUBSECTION */
+.subsection{margin-top:32px;margin-bottom:16px}
+.subsection h3{font-size:1rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.subsection h3 .sub-badge{font-size:.7rem;font-weight:600;color:var(--text-muted);background:#f1f5f9;padding:2px 8px;border-radius:8px}
+
+/* SUMMARY SECTION */
+.summary-section{padding:56px 0;background:var(--white)}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:40px}
+.summary-card{border-radius:var(--radius);padding:24px;border:1px solid var(--border);position:relative;overflow:hidden}
+.summary-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.summary-card.s0::before{background:var(--primary)}.summary-card.s1::before{background:var(--accent)}.summary-card.s2::before{background:var(--orange)}.summary-card.s3::before{background:var(--purple)}
+.summary-card .s-label{font-size:.7rem;font-weight:700;margin-bottom:4px}
+.summary-card .s-title{font-size:1rem;font-weight:700;margin-bottom:8px}
+.summary-card .s-goal{font-size:.78rem;color:var(--text-light);margin-bottom:12px;font-style:italic}
+.summary-card .s-items{list-style:none;font-size:.8rem}
+.summary-card .s-items li{padding:4px 0;display:flex;align-items:center;gap:6px}
+.summary-card .s-items li::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.s0 .s-items li::before{background:var(--primary)}.s1 .s-items li::before{background:var(--accent)}.s2 .s-items li::before{background:var(--orange)}.s3 .s-items li::before{background:var(--purple)}
+@media(max-width:900px){.summary-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.summary-grid{grid-template-columns:1fr}}
+
+/* STATUS BAR */
+.status-section{padding:48px 0}
+.status-bar-wrap{margin-bottom:24px}
+.status-bar-label{display:flex;justify-content:space-between;font-size:.8rem;font-weight:600;margin-bottom:6px}
+.status-bar{height:28px;background:#f1f5f9;border-radius:8px;overflow:hidden;display:flex}
+.status-bar .bar-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:#fff;transition:width 1s ease}
+.bar-js{background:linear-gradient(90deg,#16a34a,#22c55e)}
+.bar-ui{background:linear-gradient(90deg,#2563eb,#60a5fa)}
+.bar-half{background:linear-gradient(90deg,#d97706,#fbbf24)}
+
+/* IMPL LIST */
+.impl-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.impl-item{background:var(--white);border-radius:8px;padding:10px 14px;font-size:.8rem;border:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.impl-item .check-icon{width:18px;height:18px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.impl-item .check-icon svg{width:10px;height:10px;stroke:#16a34a;stroke-width:3;fill:none}
+@media(max-width:768px){.impl-list{grid-template-columns:1fr}}
+
+/* TECH SECTION */
+.tech-table{width:100%;border-collapse:separate;border-spacing:0;background:var(--white);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border)}
+.tech-table th{background:#1a1a2e;color:#fff;font-size:.72rem;font-weight:700;padding:10px 14px;text-align:left}
+.tech-table td{padding:10px 14px;font-size:.82rem;border-bottom:1px solid var(--border)}
+.tech-table tr:last-child td{border-bottom:none}
+.tech-table tr:hover td{background:#f8fafc}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;align-items:center}
+.filter-bar label{font-size:.8rem;font-weight:600;color:var(--text-light)}
+.filter-btn{padding:5px 14px;border-radius:16px;border:1px solid var(--border);background:var(--white);font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;color:var(--text-light)}
+.filter-btn:hover{border-color:var(--primary);color:var(--primary)}
+.filter-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* FOOTER */
+.doc-footer{background:#1a1a2e;color:rgba(255,255,255,.5);padding:32px 0;text-align:center;font-size:.78rem}
+.doc-footer strong{color:#fff}
+
+/* FADE */
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+
+/* PROGRESS RING */
+.progress-ring{position:relative;width:64px;height:64px;margin:0 auto 8px}
+.progress-ring svg{transform:rotate(-90deg)}
+.progress-ring .ring-bg{stroke:#f1f5f9;fill:none;stroke-width:6}
+.progress-ring .ring-fill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset 1.5s ease}
+.progress-ring .ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:800}
+
+/* EFFORT DOTS */
+.effort{display:flex;gap:3px}
+.effort .dot{width:8px;height:8px;border-radius:50%;background:#e5e7eb}
+.effort .dot.filled{background:var(--primary)}
+
+@media print{
+  .top-nav,.filter-bar{display:none}
+  .cover{padding:60px 0 40px}
+  .section{padding:32px 0}
+  .feat-table thead th{position:static}
+  .fade-in{opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="top-nav" id="nav">
+  <div class="container">
+    <div class="nav-logo"><div class="ico">U</div>UstNext 機能一覧</div>
+    <div class="nav-pills">
+      <a href="#global">グローバル</a>
+      <a href="#landing">TOP</a>
+      <a href="#student">学生</a>
+      <a href="#company">企業</a>
+      <a href="#school-admin">就職課</a>
+      <a href="#corners">コーナー</a>
+      <a href="#university">大学</a>
+      <a href="#showcase">学校紹介</a>
+      <a href="#library">図書庫</a>
+      <a href="#tech">技術基盤</a>
+      <a href="#summary">サマリー</a>
+    </div>
+  </div>
+</nav>
+
+<!-- COVER -->
+<section class="cover">
+  <div class="container">
+    <h1>UstNext 機能一覧 & 実装優先順位</h1>
+    <p class="lead">プロトタイプに実装されている全機能の棚卸しと、本開発に向けた実装優先順位の整理</p>
+    <div class="cover-stats">
+      <div class="cover-stat"><span class="num">87</span><span class="label">全機能数</span></div>
+      <div class="cover-stat"><span class="num">25</span><span class="label">JS完全実装</span></div>
+      <div class="cover-stat"><span class="num">12</span><span class="label">技術基盤</span></div>
+      <div class="cover-stat"><span class="num">4</span><span class="label">優先度レベル</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- LEGEND -->
+<section class="legend-section">
+  <div class="container">
+    <div class="legend-grid fade-in">
+      <div class="legend-card">
+        <h3>実装状態</h3>
+        <div class="legend-item"><span class="legend-badge b-js">JS</span>JavaScriptで動的に動作（完全実装）</div>
+        <div class="legend-item"><span class="legend-badge b-ui">UI</span>HTML/CSSモック表示のみ（機能なし）</div>
+        <div class="legend-item"><span class="legend-badge b-half">半</span>UI実装済 + 一部JS（alert等）あるが不完全</div>
+        <div class="legend-item"><span class="legend-badge b-none">--</span>未実装</div>
+      </div>
+      <div class="legend-card">
+        <h3>優先度</h3>
+        <div class="legend-item"><span class="p-badge p0">P0</span>MVP必須 &mdash; これがないとサービス不成立</div>
+        <div class="legend-item"><span class="p-badge p1">P1</span>差別化 &mdash; 競合との差を生む核心機能</div>
+        <div class="legend-item"><span class="p-badge p2">P2</span>成長 &mdash; ユーザー定着・課金拡大</div>
+        <div class="legend-item"><span class="p-badge p3">P3</span>インフラ化 &mdash; PF完成度を高める</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER -->
+<div class="container" style="padding-top:32px">
+  <div class="filter-bar" id="filterBar">
+    <label>絞り込み:</label>
+    <button class="filter-btn active" data-filter="all" onclick="filterFeatures('all',this)">すべて</button>
+    <button class="filter-btn" data-filter="P0" onclick="filterFeatures('P0',this)">P0 MVP</button>
+    <button class="filter-btn" data-filter="P1" onclick="filterFeatures('P1',this)">P1 差別化</button>
+    <button class="filter-btn" data-filter="P2" onclick="filterFeatures('P2',this)">P2 成長</button>
+    <button class="filter-btn" data-filter="P3" onclick="filterFeatures('P3',this)">P3 インフラ</button>
+    <span style="margin-left:auto;font-size:.78rem;color:var(--text-muted)" id="filterCount">87 機能表示中</span>
+  </div>
+</div>
+
+<!-- ===== 1. GLOBAL ===== -->
+<section class="section" id="global">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-icon" style="background:var(--primary-light);color:var(--primary)">G</div>
+      <h2>グローバル機能</h2>
+      <span class="count">7機能</span>
+    </div>
+    <table class="feat-table fade-in">
+      <thead><tr><th>ID</th><th>機能名</th><th>状態</th><th>優先度</th><th>対象</th><th>概要</th><th>本開発で必要な実装</th></tr></thead>
+      <tbody>
+        <tr data-p="P0"><td class="id-col">G-01</td><td class="name-col">ページナビゲーション</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p0">P0</span></td><td>全員</td><td class="desc-col">8タブ切替でSPA動作</td><td class="impl-col">ルーティング・URL管理・履歴対応</td></tr>
+        <tr data-p="P0"><td class="id-col">G-02</td><td class="name-col">モバイルBottomNav</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p0">P0</span></td><td>全員</td><td class="desc-col">下部4アイコン+もっとメニュー</td><td class="impl-col">そのまま活用可</td></tr>
+        <tr data-p="P1"><td class="id-col">G-03</td><td class="name-col">通知ベル</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>全員</td><td class="desc-col">バッジ「5」表示のみ</td><td class="impl-col">通知API・リアルタイム配信（WebSocket）</td></tr>
+        <tr data-p="P0"><td class="id-col">G-04</td><td class="name-col">ユーザーアバター</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>全員</td><td class="desc-col">固定表示</td><td class="impl-col">認証連携・プロフィール画像対応</td></tr>
+        <tr data-p="P0"><td class="id-col">G-05</td><td class="name-col">認証・ログイン</td><td><span class="legend-badge b-none">--</span></td><td><span class="p-badge p0">P0</span></td><td>全員</td><td class="desc-col">未実装</td><td class="impl-col">学校ID/PW認証・企業/大学アカウント・セッション管理</td></tr>
+        <tr data-p="P0"><td class="id-col">G-06</td><td class="name-col">権限管理</td><td><span class="legend-badge b-none">--</span></td><td><span class="p-badge p0">P0</span></td><td>全員</td><td class="desc-col">未実装</td><td class="impl-col">ロール別アクセス制御（学生/就職課/企業/大学）</td></tr>
+        <tr data-p="P0"><td class="id-col">G-07</td><td class="name-col">レスポンシブデザイン</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p0">P0</span></td><td>全員</td><td class="desc-col">768px/380pxブレークポイント対応済</td><td class="impl-col">そのまま活用可</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 2. LANDING ===== -->
+<section class="section" id="landing" style="background:var(--white)">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-icon" style="background:var(--accent-light);color:var(--accent)">T</div>
+      <h2>ランディングページ</h2>
+      <span class="count">4機能</span>
+    </div>
+    <table class="feat-table fade-in">
+      <thead><tr><th>ID</th><th>機能名</th><th>状態</th><th>優先度</th><th>対象</th><th>概要</th><th>本開発で必要な実装</th></tr></thead>
+      <tbody>
+        <tr data-p="P1"><td class="id-col">L-01</td><td class="name-col">ヒーロー統計表示</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>全員</td><td class="desc-col">参加校/企業数/学生数/求人数</td><td class="impl-col">DB集計値のリアルタイム表示</td></tr>
+        <tr data-p="P0"><td class="id-col">L-02</td><td class="name-col">CTAボタン</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p0">P0</span></td><td>全員</td><td class="desc-col">学生/企業ダッシュボードへ遷移</td><td class="impl-col">ログイン有無で遷移先分岐</td></tr>
+        <tr data-p="P1"><td class="id-col">L-03</td><td class="name-col">3者構造説明カード</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>全員</td><td class="desc-col">企業/学校/学生の価値説明</td><td class="impl-col">静的コンテンツ（そのまま）</td></tr>
+        <tr data-p="P1"><td class="id-col">L-04</td><td class="name-col">コーナー導線カード</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p1">P1</span></td><td>全員</td><td class="desc-col">4コーナーへのリンク</td><td class="impl-col">そのまま活用可</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 3. STUDENT ===== -->
+<section class="section" id="student">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-icon" style="background:var(--primary-light);color:var(--primary)">S</div>
+      <h2>学生機能</h2>
+      <span class="count">27機能</span>
+    </div>
+
+    <div class="subsection"><h3>ダッシュボード <span class="sub-badge">10機能</span></h3></div>
+    <table class="feat-table fade-in">
+      <thead><tr><th>ID</th><th>機能名</th><th>状態</th><th>優先度</th><th>対象</th><th>概要</th><th>本開発で必要な実装</th></tr></thead>
+      <tbody>
+        <tr data-p="P0"><td class="id-col">S-01</td><td class="name-col">プロフィールヘッダー</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>学生</td><td class="desc-col">アバター/氏名/学校/学科/完成度バー</td><td class="impl-col">DB連携・完成度自動計算</td></tr>
+        <tr data-p="P1"><td class="id-col">S-02</td><td class="name-col">新着通知バナー</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">新着求人/就職課推薦</td><td class="impl-col">通知システム連携</td></tr>
+        <tr data-p="P0"><td class="id-col">S-03</td><td class="name-col">学科向け求人一覧</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>学生</td><td class="desc-col">学科でフィルタされた求人カード</td><td class="impl-col">求人DB + 学科マッチングAPI</td></tr>
+        <tr data-p="P0"><td class="id-col">S-04</td><td class="name-col">全学科共通求人一覧</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>学生</td><td class="desc-col">全学科対象の求人カード</td><td class="impl-col">求人DB検索</td></tr>
+        <tr data-p="P1"><td class="id-col">S-05</td><td class="name-col">気になるリスト</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">ブックマーク求人一覧</td><td class="impl-col">お気に入りDB + CRUD</td></tr>
+        <tr data-p="P1"><td class="id-col">S-06</td><td class="name-col">気になるボタン</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">求人カードの「気になる」</td><td class="impl-col">お気に入り登録API</td></tr>
+        <tr data-p="P0"><td class="id-col">S-07</td><td class="name-col">求人詳細遷移</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p0">P0</span></td><td>学生</td><td class="desc-col">求人カード→求人詳細ページ</td><td class="impl-col">求人IDパラメータ対応</td></tr>
+        <tr data-p="P0"><td class="id-col">S-08</td><td class="name-col">チャット一覧</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>学生</td><td class="desc-col">企業担当者との会話リスト</td><td class="impl-col">チャットDB + WebSocket</td></tr>
+        <tr data-p="P0"><td class="id-col">S-09</td><td class="name-col">チャット画面</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>学生</td><td class="desc-col">メッセージ送受信</td><td class="impl-col">メッセージング基盤</td></tr>
+        <tr data-p="P1"><td class="id-col">S-10</td><td class="name-col">書類管理タブ</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">履歴書/職務経歴書一覧</td><td class="impl-col">書類DB + ファイル管理</td></tr>
+      </tbody>
+    </table>
+
+    <div class="subsection"><h3>プロフィール <span class="sub-badge">7機能</span></h3></div>
+    <table class="feat-table fade-in">
+      <thead><tr><th>ID</th><th>機能名</th><th>状態</th><th>優先度</th><th>対象</th><th>概要</th><th>本開発で必要な実装</th></tr></thead>
+      <tbody>
+        <tr data-p="P1"><td class="id-col">SP-01</td><td class="name-col">スキルPR編集</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">科目名+習熟度ドット3段階</td><td class="impl-col">フォーム + DB保存</td></tr>
+        <tr data-p="P1"><td class="id-col">SP-02</td><td class="name-col">資格一覧編集</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">取得済/取得予定の資格管理</td><td class="impl-col">CRUD + バッジ表示</td></tr>
+        <tr data-p="P1"><td class="id-col">SP-03</td><td class="name-col">制作物ギャラリー</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">画像サムネイル3枚</td><td class="impl-col">画像アップロード + ストレージ</td></tr>
+        <tr data-p="P1"><td class="id-col">SP-04</td><td class="name-col">書類管理</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">履歴書/経歴書の一覧+公開設定</td><td class="impl-col">ファイル管理 + 公開制御</td></tr>
+        <tr data-p="P1"><td class="id-col">SP-05</td><td class="name-col">公開設定トグル</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">全体公開/学校内/非公開</td><td class="impl-col">DB保存 + 閲覧権限制御</td></tr>
+        <tr data-p="P2"><td class="id-col">SP-06</td><td class="name-col">読書・図書セクション</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>学生</td><td class="desc-col">登録書籍カード横スクロール</td><td class="impl-col">完全実装済（図書庫連携）</td></tr>
+        <tr data-p="P2"><td class="id-col">SP-07</td><td class="name-col">本を追加モーダル</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>学生</td><td class="desc-col">書籍登録フォーム</td><td class="impl-col">完全実装済</td></tr>
+      </tbody>
+    </table>
+
+    <div class="subsection"><h3>履歴書ビルダー <span class="sub-badge">10機能</span></h3></div>
+    <table class="feat-table fade-in">
+      <thead><tr><th>ID</th><th>機能名</th><th>状態</th><th>優先度</th><th>対象</th><th>概要</th><th>本開発で必要な実装</th></tr></thead>
+      <tbody>
+        <tr data-p="P1"><td class="id-col">RB-01</td><td class="name-col">テンプレート選択</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">汎用/IT向け/医療向けの3種</td><td class="impl-col">テンプレートエンジン実装</td></tr>
+        <tr data-p="P1"><td class="id-col">RB-02</td><td class="name-col">基本情報フォーム</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">氏名/生年月日/住所等</td><td class="impl-col">フォームバリデーション + DB</td></tr>
+        <tr data-p="P1"><td class="id-col">RB-03</td><td class="name-col">学歴入力</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">動的リスト追加</td><td class="impl-col">動的フォーム + DB</td></tr>
+        <tr data-p="P1"><td class="id-col">RB-04</td><td class="name-col">資格入力</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">動的リスト追加</td><td class="impl-col">動的フォーム + DB</td></tr>
+        <tr data-p="P1"><td class="id-col">RB-05</td><td class="name-col">実習・インターン入力</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">期間/企業名/業務内容</td><td class="impl-col">動的フォーム + DB</td></tr>
+        <tr data-p="P1"><td class="id-col">RB-06</td><td class="name-col">志望動機・自己PR</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">テキストエリア入力</td><td class="impl-col">テキスト保存 + 文字数カウント</td></tr>
+        <tr data-p="P1"><td class="id-col">RB-07</td><td class="name-col">リアルタイムプレビュー</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">JIS規格準拠のプレビュー表示</td><td class="impl-col">入力値のリアルタイム反映</td></tr>
+        <tr data-p="P1"><td class="id-col">RB-08</td><td class="name-col">PDF出力</td><td><span class="legend-badge b-half">半</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">alert表示のみ</td><td class="impl-col">PDF生成ライブラリ（jsPDF等）</td></tr>
+        <tr data-p="P1"><td class="id-col">RB-09</td><td class="name-col">保存機能</td><td><span class="legend-badge b-half">半</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">alert表示のみ</td><td class="impl-col">DB保存 + 下書き/公開状態管理</td></tr>
+        <tr data-p="P1"><td class="id-col">RB-10</td><td class="name-col">公開設定（3段階）</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">全体/学校内/非公開</td><td class="impl-col">閲覧権限制御</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 4. COMPANY ===== -->
+<section class="section" id="company" style="background:var(--white)">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-icon" style="background:var(--accent-light);color:var(--accent)">C</div>
+      <h2>企業機能</h2>
+      <span class="count">17機能</span>
+    </div>
+
+    <div class="subsection"><h3>企業ダッシュボード <span class="sub-badge">11機能</span></h3></div>
+    <table class="feat-table fade-in">
+      <thead><tr><th>ID</th><th>機能名</th><th>状態</th><th>優先度</th><th>対象</th><th>概要</th><th>本開発で必要な実装</th></tr></thead>
+      <tbody>
+        <tr data-p="P0"><td class="id-col">C-01</td><td class="name-col">企業カバー・ロゴ</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>企業</td><td class="desc-col">カバー画像+ロゴ+キャッチ</td><td class="impl-col">画像アップロード + DB</td></tr>
+        <tr data-p="P0"><td class="id-col">C-02</td><td class="name-col">タブ切替（5タブ）</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p0">P0</span></td><td>企業</td><td class="desc-col">企業/求人/ストーリー/アプローチ/チャット</td><td class="impl-col">完全実装済</td></tr>
+        <tr data-p="P1"><td class="id-col">C-03</td><td class="name-col">What/Why/How構造</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>企業</td><td class="desc-col">Wantedly型ミッション記述</td><td class="impl-col">リッチテキストエディタ + DB</td></tr>
+        <tr data-p="P1"><td class="id-col">C-04</td><td class="name-col">数字で見る会社</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>企業</td><td class="desc-col">統計カード4枚</td><td class="impl-col">入力フォーム + DB</td></tr>
+        <tr data-p="P1"><td class="id-col">C-05</td><td class="name-col">メンバー紹介</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>企業</td><td class="desc-col">社員プロフィール+質問ボタン</td><td class="impl-col">メンバー管理CRUD</td></tr>
+        <tr data-p="P0"><td class="id-col">C-06</td><td class="name-col">求人管理テーブル</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>企業</td><td class="desc-col">求人一覧+ステータス</td><td class="impl-col">求人CRUD + ステータス管理</td></tr>
+        <tr data-p="P0"><td class="id-col">C-07</td><td class="name-col">求人新規作成</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>企業</td><td class="desc-col">求人投稿フォーム</td><td class="impl-col">リッチテキストエディタ + DB</td></tr>
+        <tr data-p="P0"><td class="id-col">C-08</td><td class="name-col">PDF求人票アップロード</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>企業</td><td class="desc-col">PDFアップロード</td><td class="impl-col">ファイルアップロード + ストレージ</td></tr>
+        <tr data-p="P2"><td class="id-col">C-09</td><td class="name-col">ストーリー投稿</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p2">P2</span></td><td>企業</td><td class="desc-col">ブログ形式の記事投稿</td><td class="impl-col">CMS機能（CRUD + 画像 + タグ）</td></tr>
+        <tr data-p="P1"><td class="id-col">C-10</td><td class="name-col">学校アプローチ</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>企業</td><td class="desc-col">学校+学科へのPR送信</td><td class="impl-col">アプローチDB + 通知</td></tr>
+        <tr data-p="P0"><td class="id-col">C-11</td><td class="name-col">チャット（企業側）</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>企業</td><td class="desc-col">学生/就職課との会話</td><td class="impl-col">チャット基盤（学生側と共通）</td></tr>
+      </tbody>
+    </table>
+
+    <div class="subsection"><h3>求人詳細ページ <span class="sub-badge">6機能</span></h3></div>
+    <table class="feat-table fade-in">
+      <thead><tr><th>ID</th><th>機能名</th><th>状態</th><th>優先度</th><th>対象</th><th>概要</th><th>本開発で必要な実装</th></tr></thead>
+      <tbody>
+        <tr data-p="P0"><td class="id-col">CD-01</td><td class="name-col">求人情報表示</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>学生</td><td class="desc-col">職種/仕事内容/求める人材</td><td class="impl-col">求人DBからの動的表示</td></tr>
+        <tr data-p="P0"><td class="id-col">CD-02</td><td class="name-col">給与・待遇表示</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>学生</td><td class="desc-col">月給/賞与/手当の明記</td><td class="impl-col">求人DBフィールド</td></tr>
+        <tr data-p="P1"><td class="id-col">CD-03</td><td class="name-col">社員紹介</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">専門学校卒の先輩カード</td><td class="impl-col">メンバーDBとの連携</td></tr>
+        <tr data-p="P0"><td class="id-col">CD-04</td><td class="name-col">「話を聞いてみたい」ボタン</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>学生</td><td class="desc-col">チャット開始トリガー</td><td class="impl-col">チャットルーム自動作成</td></tr>
+        <tr data-p="P1"><td class="id-col">CD-05</td><td class="name-col">「気になる」ボタン</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>学生</td><td class="desc-col">ブックマーク登録</td><td class="impl-col">お気に入りDB</td></tr>
+        <tr data-p="P2"><td class="id-col">CD-06</td><td class="name-col">採用担当の本棚</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>学生</td><td class="desc-col">企業担当者の公開書籍一覧</td><td class="impl-col">完全実装済（図書庫連携）</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 5. SCHOOL ADMIN ===== -->
+<section class="section" id="school-admin">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-icon" style="background:var(--orange-light);color:var(--orange)">J</div>
+      <h2>就職課機能</h2>
+      <span class="count">7機能</span>
+    </div>
+    <table class="feat-table fade-in">
+      <thead><tr><th>ID</th><th>機能名</th><th>状態</th><th>優先度</th><th>対象</th><th>概要</th><th>本開発で必要な実装</th></tr></thead>
+      <tbody>
+        <tr data-p="P0"><td class="id-col">SC-01</td><td class="name-col">新着通知</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>就職課</td><td class="desc-col">企業からのPR資料/指定求人</td><td class="impl-col">通知DB + リアルタイム配信</td></tr>
+        <tr data-p="P0"><td class="id-col">SC-02</td><td class="name-col">学科別就活進捗</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>就職課</td><td class="desc-col">内定率/活動中/プログレスバー</td><td class="impl-col">学生ステータスDB集計</td></tr>
+        <tr data-p="P0"><td class="id-col">SC-03</td><td class="name-col">チャット監視</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>就職課</td><td class="desc-col">学生↔企業の会話閲覧+確認</td><td class="impl-col">チャットDB閲覧権限</td></tr>
+        <tr data-p="P0"><td class="id-col">SC-04</td><td class="name-col">求人一覧テーブル</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>就職課</td><td class="desc-col">学科フィルタ/一般・指定/訪問状況</td><td class="impl-col">求人DB + フィルタAPI</td></tr>
+        <tr data-p="P0"><td class="id-col">SC-05</td><td class="name-col">求人承認/推薦</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p0">P0</span></td><td>就職課</td><td class="desc-col">求人の承認・学生への推薦</td><td class="impl-col">ワークフロー管理</td></tr>
+        <tr data-p="P3"><td class="id-col">SC-06</td><td class="name-col">企業訪問チェックリスト</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p3">P3</span></td><td>就職課</td><td class="desc-col">訪問済/未訪問のチェックボックス</td><td class="impl-col">チェックリストDB</td></tr>
+        <tr data-p="P1"><td class="id-col">SC-07</td><td class="name-col">学科フィルタータグ</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>就職課</td><td class="desc-col">全学科/IT学科/ゲーム学科</td><td class="impl-col">フィルタリングAPI</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 6. CORNERS ===== -->
+<section class="section" id="corners" style="background:var(--white)">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-icon" style="background:var(--purple-light);color:var(--purple)">4</div>
+      <h2>コーナー機能</h2>
+      <span class="count">7機能</span>
+    </div>
+    <table class="feat-table fade-in">
+      <thead><tr><th>ID</th><th>機能名</th><th>状態</th><th>優先度</th><th>対象</th><th>概要</th><th>本開発で必要な実装</th></tr></thead>
+      <tbody>
+        <tr data-p="P1"><td class="id-col">CN-01</td><td class="name-col">コーナー切替（4タブ）</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p1">P1</span></td><td>全員</td><td class="desc-col">新卒/第二新卒/編入/逆オファー</td><td class="impl-col">完全実装済</td></tr>
+        <tr data-p="P1"><td class="id-col">CN-02</td><td class="name-col">新卒コーナー</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>在学生</td><td class="desc-col">新卒歓迎企業ピックアップ+イベント</td><td class="impl-col">求人DB + イベントDB連携</td></tr>
+        <tr data-p="P1"><td class="id-col">CN-03</td><td class="name-col">イベント参加申込</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p1">P1</span></td><td>在学生</td><td class="desc-col">イベントへの参加申込</td><td class="impl-col">イベント管理 + 申込DB</td></tr>
+        <tr data-p="P2"><td class="id-col">CN-04</td><td class="name-col">第二新卒コーナー</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p2">P2</span></td><td>卒業生</td><td class="desc-col">キャリアチェンジ特集</td><td class="impl-col">コンテンツCMS + LTV自動切替</td></tr>
+        <tr data-p="P2"><td class="id-col">CN-05</td><td class="name-col">大学編入コーナー</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p2">P2</span></td><td>学生</td><td class="desc-col">編入先大学カード+改正バナー</td><td class="impl-col">大学DB + 学科マッチング</td></tr>
+        <tr data-p="P2"><td class="id-col">CN-06</td><td class="name-col">編入先大学詳細</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p2">P2</span></td><td>学生</td><td class="desc-col">大学の編入条件/定員/科目</td><td class="impl-col">大学情報DB</td></tr>
+        <tr data-p="P2"><td class="id-col">CN-07</td><td class="name-col">逆オファーコーナー</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p2">P2</span></td><td>学生/企業</td><td class="desc-col">学生投稿+企業リアクション</td><td class="impl-col">投稿CRUD + リアクションDB</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 7. UNIVERSITY ===== -->
+<section class="section" id="university">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-icon" style="background:var(--purple-light);color:var(--purple)">U</div>
+      <h2>大学機能</h2>
+      <span class="count">8機能</span>
+    </div>
+    <table class="feat-table fade-in">
+      <thead><tr><th>ID</th><th>機能名</th><th>状態</th><th>優先度</th><th>対象</th><th>概要</th><th>本開発で必要な実装</th></tr></thead>
+      <tbody>
+        <tr data-p="P2"><td class="id-col">U-01</td><td class="name-col">タブ切替（5タブ）</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>大学</td><td class="desc-col">ダッシュ/情報/広告/スカウト/説明会</td><td class="impl-col">完全実装済</td></tr>
+        <tr data-p="P2"><td class="id-col">U-02</td><td class="name-col">KPIダッシュボード</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p2">P2</span></td><td>大学</td><td class="desc-col">閲覧数/クリック/申込/返信</td><td class="impl-col">アクセス解析DB</td></tr>
+        <tr data-p="P2"><td class="id-col">U-03</td><td class="name-col">学科別閲覧比率</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p2">P2</span></td><td>大学</td><td class="desc-col">プログレスバー表示</td><td class="impl-col">集計API</td></tr>
+        <tr data-p="P2"><td class="id-col">U-04</td><td class="name-col">月別閲覧推移チャート</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p2">P2</span></td><td>大学</td><td class="desc-col">棒グラフ（1〜6月）</td><td class="impl-col">チャートライブラリ + 集計API</td></tr>
+        <tr data-p="P2"><td class="id-col">U-05</td><td class="name-col">大学情報編集フォーム</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p2">P2</span></td><td>大学</td><td class="desc-col">基本情報/編入試験/費用</td><td class="impl-col">フォーム + DB + リッチエディタ</td></tr>
+        <tr data-p="P2"><td class="id-col">U-06</td><td class="name-col">バナー広告管理</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p2">P2</span></td><td>大学</td><td class="desc-col">バナー画像アップ+プラン選択</td><td class="impl-col">ファイルアップロード + 課金連携</td></tr>
+        <tr data-p="P2"><td class="id-col">U-07</td><td class="name-col">スカウト送信</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p2">P2</span></td><td>大学</td><td class="desc-col">学生検索+メッセージ送信</td><td class="impl-col">検索API + メッセージング + 枠管理</td></tr>
+        <tr data-p="P2"><td class="id-col">U-08</td><td class="name-col">説明会管理</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p2">P2</span></td><td>大学</td><td class="desc-col">説明会作成+申込管理</td><td class="impl-col">イベントCRUD + Zoom連携</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 8. SHOWCASE ===== -->
+<section class="section" id="showcase" style="background:var(--white)">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-icon" style="background:#fef3c7;color:#d97706">SC</div>
+      <h2>学校紹介（ショーケース）機能</h2>
+      <span class="count">14機能</span>
+    </div>
+    <table class="feat-table fade-in">
+      <thead><tr><th>ID</th><th>機能名</th><th>状態</th><th>優先度</th><th>対象</th><th>概要</th><th>本開発で必要な実装</th></tr></thead>
+      <tbody>
+        <tr data-p="P3"><td class="id-col">SH-01</td><td class="name-col">ショーケースヒーロー</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p3">P3</span></td><td>高校生/教員</td><td class="desc-col">統計+メッセージ</td><td class="impl-col">DB集計値表示</td></tr>
+        <tr data-p="P3"><td class="id-col">SH-02</td><td class="name-col">2026年改正バナー</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p3">P3</span></td><td>高校生/教員</td><td class="desc-col">5つの改正ポイントタグ</td><td class="impl-col">静的コンテンツ</td></tr>
+        <tr data-p="P3"><td class="id-col">SH-03</td><td class="name-col">入口→出口フロー図</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p3">P3</span></td><td>高校生/教員</td><td class="desc-col">4ステップ図</td><td class="impl-col">静的コンテンツ</td></tr>
+        <tr data-p="P3"><td class="id-col">SH-04</td><td class="name-col">学校検索・フィルター</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p3">P3</span></td><td>高校生/教員</td><td class="desc-col">エリア/分野/キーワード検索</td><td class="impl-col">検索API + フィルタリング</td></tr>
+        <tr data-p="P3"><td class="id-col">SH-05</td><td class="name-col">分野タグフィルター</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p3">P3</span></td><td>高校生/教員</td><td class="desc-col">IT/医療/美容/調理等</td><td class="impl-col">フィルタリングAPI</td></tr>
+        <tr data-p="P3"><td class="id-col">SH-06</td><td class="name-col">学校カード一覧</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p3">P3</span></td><td>高校生/教員</td><td class="desc-col">6校のサンプルカード</td><td class="impl-col">学校DB + 動的レンダリング</td></tr>
+        <tr data-p="P3"><td class="id-col">SH-07</td><td class="name-col">学校詳細遷移</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p3">P3</span></td><td>高校生/教員</td><td class="desc-col">カード→学校詳細ページ</td><td class="impl-col">学校IDパラメータ対応</td></tr>
+        <tr data-p="P3"><td class="id-col">SH-08</td><td class="name-col">学校詳細5タブ</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p3">P3</span></td><td>高校生/教員</td><td class="desc-col">概要/学科/就職実績/キャンパス/OC</td><td class="impl-col">完全実装済（タブ切替）</td></tr>
+        <tr data-p="P3"><td class="id-col">SH-09</td><td class="name-col">学校情報テーブル</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p3">P3</span></td><td>高校生/教員</td><td class="desc-col">設立/所在地/認可/学科数等</td><td class="impl-col">学校DB</td></tr>
+        <tr data-p="P3"><td class="id-col">SH-10</td><td class="name-col">就職率推移チャート</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p3">P3</span></td><td>高校生/教員</td><td class="desc-col">5年分棒グラフ</td><td class="impl-col">チャートライブラリ + DB</td></tr>
+        <tr data-p="P3"><td class="id-col">SH-11</td><td class="name-col">キャンパスギャラリー</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p3">P3</span></td><td>高校生/教員</td><td class="desc-col">施設写真6枚</td><td class="impl-col">画像管理</td></tr>
+        <tr data-p="P3"><td class="id-col">SH-12</td><td class="name-col">OCイベント一覧</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p3">P3</span></td><td>高校生/教員</td><td class="desc-col">日付カード形式</td><td class="impl-col">イベントDB</td></tr>
+        <tr data-p="P3"><td class="id-col">SH-13</td><td class="name-col">高校教員向けCTA</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p3">P3</span></td><td>教員</td><td class="desc-col">学校比較/資料一括請求</td><td class="impl-col">資料請求フォーム</td></tr>
+        <tr data-p="P3"><td class="id-col">SH-14</td><td class="name-col">企業向けCTA</td><td><span class="legend-badge b-ui">UI</span></td><td><span class="p-badge p3">P3</span></td><td>企業</td><td class="desc-col">PF参加/採用実績</td><td class="impl-col">企業登録導線</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 9. LIBRARY ===== -->
+<section class="section" id="library">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-icon" style="background:var(--purple-light);color:var(--purple)">LB</div>
+      <h2>図書庫機能</h2>
+      <span class="count">11機能</span>
+    </div>
+    <table class="feat-table fade-in">
+      <thead><tr><th>ID</th><th>機能名</th><th>状態</th><th>優先度</th><th>対象</th><th>概要</th><th>本開発で必要な実装</th></tr></thead>
+      <tbody>
+        <tr data-p="P2"><td class="id-col">LB-01</td><td class="name-col">図書庫ヒーロー</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>全員</td><td class="desc-col">登録書籍数/読書ユーザー数</td><td class="impl-col">DB集計値表示</td></tr>
+        <tr data-p="P2"><td class="id-col">LB-02</td><td class="name-col">書籍検索・フィルター</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>全員</td><td class="desc-col">テキスト+ステータスフィルター</td><td class="impl-col">完全実装済</td></tr>
+        <tr data-p="P2"><td class="id-col">LB-03</td><td class="name-col">書籍グリッド表示</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>全員</td><td class="desc-col">5列グリッド</td><td class="impl-col">完全実装済</td></tr>
+        <tr data-p="P2"><td class="id-col">LB-04</td><td class="name-col">書籍カード</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>全員</td><td class="desc-col">カバー/タイトル/著者/タグ/読者数</td><td class="impl-col">完全実装済</td></tr>
+        <tr data-p="P2"><td class="id-col">LB-05</td><td class="name-col">書籍詳細パネル</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>全員</td><td class="desc-col">書籍情報+逆検索結果</td><td class="impl-col">完全実装済</td></tr>
+        <tr data-p="P2"><td class="id-col">LB-06</td><td class="name-col">逆検索（本→人）</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>全員</td><td class="desc-col">この本を読んでいる人一覧</td><td class="impl-col">完全実装済（DB移行のみ）</td></tr>
+        <tr data-p="P2"><td class="id-col">LB-07</td><td class="name-col">ステータス別集計</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>全員</td><td class="desc-col">読了/読書中/読みたいの人数</td><td class="impl-col">完全実装済</td></tr>
+        <tr data-p="P2"><td class="id-col">LB-08</td><td class="name-col">本の登録モーダル</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>学生/企業</td><td class="desc-col">書籍名/著者/ステータス/公開設定</td><td class="impl-col">完全実装済</td></tr>
+        <tr data-p="P2"><td class="id-col">LB-09</td><td class="name-col">公開/非公開制御</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>学生/企業</td><td class="desc-col">公開→図書庫反映/非公開→自分のみ</td><td class="impl-col">完全実装済</td></tr>
+        <tr data-p="P2"><td class="id-col">LB-10</td><td class="name-col">学生本棚レンダリング</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>学生</td><td class="desc-col">プロフィール内の本棚表示</td><td class="impl-col">完全実装済</td></tr>
+        <tr data-p="P2"><td class="id-col">LB-11</td><td class="name-col">企業本棚レンダリング</td><td><span class="legend-badge b-js">JS</span></td><td><span class="p-badge p2">P2</span></td><td>企業</td><td class="desc-col">求人詳細内の採用担当の本棚</td><td class="impl-col">完全実装済</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 10. TECH ===== -->
+<section class="section" id="tech" style="background:var(--white)">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-icon" style="background:#1a1a2e;color:#fff">T</div>
+      <h2>技術基盤（未実装・本開発で必須）</h2>
+      <span class="count">12項目</span>
+    </div>
+    <table class="tech-table fade-in">
+      <thead><tr><th>ID</th><th>項目</th><th>優先度</th><th>概要</th></tr></thead>
+      <tbody>
+        <tr data-p="P0"><td class="id-col">T-01</td><td><strong>バックエンドAPI</strong></td><td><span class="p-badge p0">P0</span></td><td>REST API or GraphQL（Node.js / Go / Python等）</td></tr>
+        <tr data-p="P0"><td class="id-col">T-02</td><td><strong>データベース</strong></td><td><span class="p-badge p0">P0</span></td><td>PostgreSQL / MySQL（ユーザー/求人/チャット/書籍等）</td></tr>
+        <tr data-p="P0"><td class="id-col">T-03</td><td><strong>認証・セッション管理</strong></td><td><span class="p-badge p0">P0</span></td><td>JWT / セッションベース認証</td></tr>
+        <tr data-p="P0"><td class="id-col">T-04</td><td><strong>ファイルストレージ</strong></td><td><span class="p-badge p0">P0</span></td><td>S3 / GCS（画像/PDF/書類）</td></tr>
+        <tr data-p="P0"><td class="id-col">T-05</td><td><strong>リアルタイム通信</strong></td><td><span class="p-badge p0">P0</span></td><td>WebSocket（チャット/通知）</td></tr>
+        <tr data-p="P1"><td class="id-col">T-06</td><td><strong>メール送信</strong></td><td><span class="p-badge p1">P1</span></td><td>通知メール/パスワードリセット</td></tr>
+        <tr data-p="P1"><td class="id-col">T-07</td><td><strong>PDF生成</strong></td><td><span class="p-badge p1">P1</span></td><td>履歴書PDF出力（jsPDF / Puppeteer）</td></tr>
+        <tr data-p="P1"><td class="id-col">T-08</td><td><strong>検索エンジン</strong></td><td><span class="p-badge p1">P1</span></td><td>全文検索（Elasticsearch / Algolia）</td></tr>
+        <tr data-p="P2"><td class="id-col">T-09</td><td><strong>アクセス解析</strong></td><td><span class="p-badge p2">P2</span></td><td>企業/大学向け閲覧数・KPI</td></tr>
+        <tr data-p="P2"><td class="id-col">T-10</td><td><strong>決済・課金</strong></td><td><span class="p-badge p2">P2</span></td><td>Stripe等（企業/大学の月額課金）</td></tr>
+        <tr data-p="P0"><td class="id-col">T-11</td><td><strong>CI/CD</strong></td><td><span class="p-badge p0">P0</span></td><td>自動テスト・自動デプロイ</td></tr>
+        <tr data-p="P0"><td class="id-col">T-12</td><td><strong>ホスティング</strong></td><td><span class="p-badge p0">P0</span></td><td>Vercel / AWS / GCP</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== SUMMARY ===== -->
+<section class="summary-section" id="summary">
+  <div class="container">
+    <div class="section-header fade-in" style="border-bottom-color:var(--primary)">
+      <h2>実装優先順位サマリー</h2>
+    </div>
+
+    <div class="summary-grid fade-in">
+      <div class="summary-card s0">
+        <div class="s-label" style="color:var(--primary)">P0: MVP</div>
+        <div class="s-title">最小限の価値提供</div>
+        <div class="s-goal">1校の専門学校で実運用できる最小限のPF</div>
+        <ul class="s-items">
+          <li>認証基盤（ログイン/権限/セッション）</li>
+          <li>求人機能（CRUD/学科フィルタ/詳細）</li>
+          <li>チャット（1:1 + 就職課監視）</li>
+          <li>就職課画面（管理/監視/承認）</li>
+          <li>PDF求人票アップロード</li>
+          <li>技術基盤（API/DB/ストレージ）</li>
+        </ul>
+      </div>
+      <div class="summary-card s1">
+        <div class="s-label" style="color:var(--accent)">P1: 差別化</div>
+        <div class="s-title">競合との差を作る</div>
+        <div class="s-goal">「マイナビと何が違う？」に明確に答えられる</div>
+        <ul class="s-items">
+          <li>企業ページ（What/Why/How）</li>
+          <li>学生プロフィール（LinkedIn型）</li>
+          <li>履歴書ビルダー（3段階公開）</li>
+          <li>新卒コーナー</li>
+          <li>通知システム</li>
+          <li>学校アプローチ</li>
+        </ul>
+      </div>
+      <div class="summary-card s2">
+        <div class="s-label" style="color:var(--orange)">P2: 成長</div>
+        <div class="s-title">ユーザー定着・課金拡大</div>
+        <div class="s-goal">3つの課金源を全て稼働させる</div>
+        <ul class="s-items">
+          <li>ストーリー（ブログ）</li>
+          <li>逆オファー型投稿</li>
+          <li>大学編入コーナー + 大学PR</li>
+          <li>第二新卒コーナー（LTV延長）</li>
+          <li>図書庫（ほぼ実装済）</li>
+          <li>課金システム</li>
+        </ul>
+      </div>
+      <div class="summary-card s3">
+        <div class="s-label" style="color:var(--purple)">P3: インフラ化</div>
+        <div class="s-title">専門学校の標準PFへ</div>
+        <div class="s-goal">「UstNext未加盟=遅れている」と言わせる</div>
+        <ul class="s-items">
+          <li>学校紹介ページ</li>
+          <li>学校詳細（5タブ）</li>
+          <li>スカウト機能</li>
+          <li>企業訪問チェックリスト</li>
+          <li>API連携（学校管理システム）</li>
+          <li>資料請求</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATUS ===== -->
+<section class="status-section">
+  <div class="container">
+    <div class="section-header fade-in">
+      <h2>現在の実装状況</h2>
+    </div>
+
+    <div class="status-bar-wrap fade-in">
+      <div class="status-bar-label"><span>プロトタイプ実装状況</span><span>87機能</span></div>
+      <div class="status-bar">
+        <div class="bar-seg bar-js" style="width:29%">JS 25</div>
+        <div class="bar-seg bar-half" style="width:2%"></div>
+        <div class="bar-seg bar-ui" style="width:69%">UI 60</div>
+      </div>
+      <div style="display:flex;gap:16px;margin-top:8px;font-size:.75rem;color:var(--text-light)">
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#22c55e;vertical-align:middle;margin-right:4px"></span>JS完全実装 25機能（29%）</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#fbbf24;vertical-align:middle;margin-right:4px"></span>半実装 2機能（2%）</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#60a5fa;vertical-align:middle;margin-right:4px"></span>UIモック 60機能（69%）</span>
+      </div>
+    </div>
+
+    <h3 class="fade-in" style="font-size:1rem;margin:32px 0 16px">完全実装済み（本開発でそのまま活用可能）</h3>
+    <div class="impl-list fade-in">
+      <div class="impl-item"><div class="check-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>ページナビゲーション（SPA）</div>
+      <div class="impl-item"><div class="check-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>タブ切替（企業/コーナー/大学/学校）</div>
+      <div class="impl-item"><div class="check-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>モバイルBottomNav + メニュー</div>
+      <div class="impl-item"><div class="check-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>図書庫（検索/フィルタ/グリッド/詳細）</div>
+      <div class="impl-item"><div class="check-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>逆検索（本→人）</div>
+      <div class="impl-item"><div class="check-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>書籍登録モーダル</div>
+      <div class="impl-item"><div class="check-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>学生本棚・企業本棚レンダリング</div>
+      <div class="impl-item"><div class="check-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>履歴書テンプレート選択</div>
+      <div class="impl-item"><div class="check-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>公開設定トグル・プレビュー切替</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="doc-footer">
+  <div class="container">
+    <p><strong>UstNext</strong> &mdash; 機能一覧 & 実装優先順位</p>
+    <p style="margin-top:6px">USTORY Inc. | 2026.03.27</p>
+  </div>
+</footer>
+
+<!-- JS -->
+<script>
+// Nav scroll
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 20));
+
+// Active nav
+const secs = document.querySelectorAll('section[id]');
+const pills = document.querySelectorAll('.nav-pills a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  secs.forEach(s => { if (window.scrollY >= s.offsetTop - 120) cur = s.id; });
+  pills.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + cur));
+});
+
+// Fade in
+const fadeEls = document.querySelectorAll('.fade-in');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+fadeEls.forEach(el => obs.observe(el));
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// Filter by priority
+function filterFeatures(priority, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const rows = document.querySelectorAll('tr[data-p]');
+  let count = 0;
+  rows.forEach(r => {
+    if (priority === 'all' || r.dataset.p === priority) {
+      r.style.display = '';
+      count++;
+    } else {
+      r.style.display = 'none';
+    }
+  });
+  document.getElementById('filterCount').textContent = count + ' 機能表示中';
+}
+</script>
+
+</body>
+</html>
